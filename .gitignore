@@ -1,0 +1,67 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+*.log
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# --- Secrets / env ---
+.env
+.env.*
+!.env.example
+!.env.template
+
+# --- ANSYS (never commit) ---
+*.wbpj
+*.wbpz
+*.mechdb
+*.cdb
+*.dat
+*.msh
+*.cas
+*.dat.*
+*.res
+*.rst
+*.db
+ansys_license*
+license.dat
+exchange/running/*
+exchange/incoming/*
+exchange/completed/*
+exchange/failed/*
+!exchange/**/.gitkeep
+
+# --- Data / artifacts ---
+data/**/*.parquet
+data/**/*.csv
+!data/**/.gitkeep
+mlruns/
+mlruns
+artifacts/
+*.pt
+*.pth
+*.pkl
+*.joblib
+
+# --- OS / IDE ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

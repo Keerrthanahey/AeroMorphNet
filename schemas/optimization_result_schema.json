@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aeromorphnet.local/schemas/optimization_result_schema.json",
+  "title": "AeroMorphNetOptimizationResult",
+  "description": "Output of a PSO / AI / active-learning optimisation run. `method` MUST reflect what was actually executed — never claim AI- or ANSYS-optimised results that were not run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "method",
+    "status",
+    "objective",
+    "best_design",
+    "best_fitness",
+    "created_at"
+  ],
+  "properties": {
+    "run_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "method": {
+      "type": "string",
+      "enum": [
+        "AI",
+        "PSO",
+        "AI_PSO",
+        "AI_ANSYS",
+        "AI_PSO_ANSYS",
+        "ACTIVE_LEARNING"
+      ],
+      "description": "Actual optimisation path executed."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["queued", "running", "completed", "failed", "cancelled"]
+    },
+    "objective": {
+      "type": "string",
+      "enum": ["max_LD", "min_drag", "min_energy", "multi_objective"],
+      "default": "max_LD"
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "completed_at": { "type": ["string", "null"], "format": "date-time" },
+
+    "flight_condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["AoA", "Re", "Mach"],
+      "properties": {
+        "AoA": { "type": "number" },
+        "Re": { "type": "number", "exclusiveMinimum": 0 },
+        "Mach": { "type": "number", "minimum": 0 },
+        "velocity": { "type": "number", "exclusiveMinimum": 0 },
+        "air_density": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+
+    "best_design": { "$ref": "design_schema.json" },
+    "best_fitness": { "type": "number" },
+
+    "best_metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "CL": { "type": ["number", "null"] },
+        "CD": { "type": ["number", "null"] },
+        "LD": { "type": ["number", "null"] },
+        "energy": { "type": ["number", "null"] },
+        "stress_max": { "type": ["number", "null"] },
+        "deformation_max": { "type": ["number", "null"] },
+        "morphing_angle": { "type": ["number", "null"] },
+        "uncertainty": { "type": ["number", "null"] }
+      }
+    },
+
+    "validation_source": {
+      "type": ["string", "null"],
+      "enum": [
+        "SYNTHETIC", "XFOIL", "SU2", "ANSYS_FLUENT", "ANSYS_MECHANICAL",
+        "ANSYS_WORKBENCH", "ANSYS_OPTISLANG", "EXPERIMENTAL", "SURROGATE",
+        "REFERENCE_PAPER", null
+      ],
+      "description": "Data source of the reported best metrics. null = not yet validated."
+    },
+    "validation_level": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 6
+    },
+
+    "convergence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "iterations": { "type": ["integer", "null"] },
+        "converged": { "type": ["boolean", "null"] },
+        "history": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "properties": {
+              "iteration": { "type": "integer" },
+              "best_fitness": { "type": "number" },
+              "mean_fitness": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+
+    "population_size": { "type": ["integer", "null"], "minimum": 2 },
+    "n_evaluations": { "type": ["integer", "null"], "minimum": 0 },
+    "fidelity_levels_used": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1, "maximum": 5 },
+      "description": "Multi-fidelity stages actually executed."
+    },
+    "notes": { "type": "string", "maxLength": 4000 }
+  }
+}

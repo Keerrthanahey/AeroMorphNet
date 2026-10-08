@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aeromorphnet.local/schemas/design_schema.json",
+  "title": "AeroMorphNetDesign",
+  "description": "Shared design contract between AeroMorphNet (ML/Software) and the ANSYS modelling pipeline. Every candidate wing design that crosses the integration boundary MUST validate against this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "design_id",
+    "airfoil",
+    "Z_up",
+    "Z_xxup",
+    "Z_lo",
+    "Z_xxlo",
+    "SMA_x_position",
+    "SMA_y_position",
+    "SMA_activation",
+    "SMA_displacement",
+    "morphing_angle",
+    "AoA",
+    "Re",
+    "Mach"
+  ],
+  "properties": {
+    "design_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Globally unique, never-reused design identifier, e.g. design_0001 or a UUID."
+    },
+    "airfoil": {
+      "type": "string",
+      "enum": ["NACA2411", "NACA0012", "CUSTOM_PARSEC"],
+      "description": "Baseline airfoil family. PARSEC coefficients always define the actual geometry."
+    },
+    "Z_up": {
+      "type": "number",
+      "minimum": -0.25,
+      "maximum": 0.25,
+      "description": "Upper-surface trailing-edge ordinate (chord-normalised). Reference NACA 2411 original: 0.07912."
+    },
+    "Z_xxup": {
+      "type": "number",
+      "minimum": -5.0,
+      "maximum": 5.0,
+      "description": "Upper-surface curvature at max thickness. Reference NACA 2411 original: -0.6448."
+    },
+    "Z_lo": {
+      "type": "number",
+      "minimum": -0.25,
+      "maximum": 0.25,
+      "description": "Lower-surface trailing-edge ordinate (chord-normalised). Reference NACA 2411 original: -0.03379."
+    },
+    "Z_xxlo": {
+      "type": "number",
+      "minimum": -5.0,
+      "maximum": 5.0,
+      "description": "Lower-surface curvature at max thickness. Reference NACA 2411 original: 0.6748."
+    },
+    "SMA_x_position": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Spanwise/chordwise actuator station x/c."
+    },
+    "SMA_y_position": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Actuator station y/b (fraction of semi-span)."
+    },
+    "SMA_activation": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Normalised activation duty cycle in [0,1]. 0 = passive, 1 = full transformation."
+    },
+    "SMA_displacement": {
+      "type": "number",
+      "minimum": -1.0,
+      "maximum": 1.0,
+      "description": "Commanded SMA actuator displacement, chord-normalised. Sign = morph direction."
+    },
+    "morphing_angle": {
+      "type": "number",
+      "minimum": -30.0,
+      "maximum": 30.0,
+      "description": "Resulting morphing deflection angle in degrees."
+    },
+    "AoA": {
+      "type": "number",
+      "minimum": -15.0,
+      "maximum": 25.0,
+      "description": "Angle of attack in degrees."
+    },
+    "velocity": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 300,
+      "description": "Freestream velocity in m/s."
+    },
+    "Re": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Reynolds number."
+    },
+    "Mach": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.2,
+      "description": "Mach number."
+    },
+    "air_density": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 1.225,
+      "description": "Freestream air density kg/m^3."
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Free-form provenance notes."
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aeromorphnet.local/schemas/simulation_result_schema.json",
+  "title": "AeroMorphNetSimulationResult",
+  "description": "Result contract written by the ANSYS pipeline (or any other solver) back to AeroMorphNet. Provenance fields are mandatory: a result without a declared source is rejected.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "design_id",
+    "source",
+    "status",
+    "converged",
+    "timestamp"
+  ],
+  "properties": {
+    "design_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Must reference an existing design_id from design_schema.json."
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "SYNTHETIC",
+        "XFOIL",
+        "SU2",
+        "ANSYS_FLUENT",
+        "ANSYS_MECHANICAL",
+        "ANSYS_WORKBENCH",
+        "ANSYS_OPTISLANG",
+        "EXPERIMENTAL",
+        "SURROGATE",
+        "REFERENCE_PAPER"
+      ],
+      "description": "Never mix sources. Values are never silently merged."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "running", "completed", "failed", "cancelled"],
+      "default": "pending"
+    },
+    "converged": {
+      "type": "boolean",
+      "description": "Solver convergence flag. Results with false MUST NOT be used to claim validation."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp of result creation."
+    },
+
+    "CL": { "type": ["number", "null"], "description": "Lift coefficient." },
+    "CD": { "type": ["number", "null"], "description": "Drag coefficient." },
+    "LD": { "type": ["number", "null"], "description": "Lift-to-drag ratio. Primary optimisation objective." },
+    "CM": { "type": ["number", "null"], "description": "Pitching moment coefficient." },
+
+    "stress_max": { "type": ["number", "null"], "description": "Maximum von Mises stress (Pa)." },
+    "strain_max": { "type": ["number", "null"], "description": "Maximum principal strain." },
+    "deformation_max": { "type": ["number", "null"], "description": "Maximum total deformation (m)." },
+    "factor_of_safety": { "type": ["number", "null"], "description": "Minimum factor of safety." },
+
+    "SMA_force": { "type": ["number", "null"], "description": "SMA actuator blocking/reaction force (N)." },
+    "SMA_displacement": { "type": ["number", "null"], "description": "Achieved SMA displacement (m or chord-normalised, see units.displacement)." },
+    "energy": { "type": ["number", "null"], "description": "Actuation energy (J)." },
+    "temperature": { "type": ["number", "null"], "description": "Peak SMA temperature (degC) if thermally coupled." },
+
+    "uncertainty": {
+      "type": ["number", "null"],
+      "description": "Prediction/simulation uncertainty estimate. Required for SURROGATE results."
+    },
+    "validation_level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6,
+      "description": "0 analytical, 1 reduced-order, 2 XFOIL, 3 SU2, 4 ANSYS CFD, 5 ANSYS CFD+FEA, 6 experimental."
+    },
+    "model_version": { "type": ["string", "null"], "description": "Surrogate/model version for ML-sourced rows." },
+    "simulation_version": { "type": ["string", "null"], "description": "Solver/template version." },
+    "geometry_version": { "type": ["string", "null"], "description": "Geometry template revision." },
+    "ansys_version": { "type": ["string", "null"], "description": "ANSYS product version if available." },
+    "solver": { "type": ["string", "null"], "description": "e.g. Fluent, Mechanical, SU2, XFOIL." },
+    "mesh_info": {
+      "type": ["object", "null"],
+      "description": "Optional mesh metadata.",
+      "properties": {
+        "cells": { "type": ["integer", "null"] },
+        "nodes": { "type": ["integer", "null"] },
+        "y_plus": { "type": ["number", "null"] },
+        "mesh_id": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "simulation_time": { "type": ["number", "null"], "description": "Wall-clock solve time in seconds." },
+    "residuals": {
+      "type": ["object", "null"],
+      "description": "Final solver residuals if available.",
+      "additionalProperties": { "type": "number" }
+    },
+    "error": { "type": ["string", "null"], "description": "Failure reason when status == failed." },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "displacement": { "type": "string", "enum": ["m", "mm", "chord"], "default": "chord" },
+        "stress": { "type": "string", "enum": ["Pa", "MPa"], "default": "Pa" }
+      }
+    }
+  }
+}
