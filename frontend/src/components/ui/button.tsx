@@ -39,16 +39,12 @@ const buttonVariants = cva(
   }
 )
 
-type ButtonProps = ButtonPrimitive.Props &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
-  }
+type ButtonProps = ButtonPrimitive.Props & VariantProps<typeof buttonVariants>
 
 function Button({
   className,
   variant = "default",
   size = "default",
-  asChild: _asChild,
   ...props
 }: ButtonProps) {
   return (

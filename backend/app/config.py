@@ -14,25 +14,39 @@ class Settings(BaseSettings):
     environment: str = "development"
     debug: bool = True
 
-    database_url: str = f"postgresql+psycopg2://aeromorph:aeromorph@localhost:5432/aeromorphnet"
+    # Local development defaults to SQLite; Docker Compose overrides with PostgreSQL.
+    database_url: str = "sqlite:///./aeromorphnet.db"
     redis_url: str = "redis://localhost:6379/0"
 
     schemas_dir: Path = PROJECT_ROOT / "schemas"
     exchange_dir: Path = PROJECT_ROOT / "exchange"
     data_dir: Path = PROJECT_ROOT / "data"
+    artifacts_dir: Path = PROJECT_ROOT / "artifacts"
 
     # Integration availability is detected, never assumed.
     ansys_bridge_enabled: bool = False
     pyansys_available: bool = False
     xfoil_available: bool = False
     su2_available: bool = False
-    ml_model_dir: Path = PROJECT_ROOT / "ml" / "artifacts"
 
-    cors_origins: str = "http://localhost:3000"
+    use_celery: bool = False
+
+    # Upload / request limits.
+    max_upload_bytes: int = 8 * 1024 * 1024
+
+    cors_origins: str = "http://localhost:4002,http://localhost:3000"
 
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def exchange_incoming(self) -> Path:
+        return self.exchange_dir / "incoming"
+
+    @property
+    def exchange_outgoing(self) -> Path:
+        return self.exchange_dir / "outgoing"
 
 
 @lru_cache

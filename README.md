@@ -1,112 +1,435 @@
 # AeroMorphNet
 
-AeroMorphNet: **AI-Driven Aerodynamic and SMA Morphing Optimization Network**
+**AI-Driven Aerodynamic and SMA Morphing Optimization Network**
 
-> Intelligence for Adaptive Wings.
+An integrated research and engineering platform for adaptive aircraft wings using Shape Memory Alloy (SMA) actuators, parameterized airfoil geometry, AI-powered aerodynamic prediction, and multi-objective optimization.
 
-## Research Objective
+## Features
 
-AeroMorphNet builds a surrogate-assisted, ANSYS-validated computational framework to determine optimal SMA actuator locations, configurations, activation, displacement, morphing angle and PARSEC airfoil parameters for given flight conditions. The primary objective is to **maximize aerodynamic efficiency (L/D)** while constraining drag, SMA energy, structural deformation, stress and fatigue.
+- **Airfoil Design**: NACA 4-digit and PARSEC parameterized geometry generation with validation
+- **SMA Configuration**: Shape Memory Alloy actuator placement and property configuration
+- **AI/ML Prediction**: PyTorch multi-input, multi-output neural network for aerodynamic and structural prediction
+- **Multi-Objective Optimization**: Particle Swarm Optimization for design optimization
+- **Simulation Interface**: Synthetic demonstration adapter with provision for XFOIL, SU2, and ANSYS
+- **Digital Twin**: Interactive 3D visualization of wing geometry and actuation state
+- **Research Workflow**: Experiment tracking and results export
 
-The system implements a **surrogate-assisted ANSYS optimization loop**:
+## Architecture
 
-1. AeroMorphNet AI predicts performance from flight condition, wing geometry (PARSEC), SMA configuration and structural/aerodynamic state.
-2. PSO explores the design space to propose candidate designs.
-3. Candidates are evaluated via ANSYS CFD/FEA (or reduced-order/XFOIL/SU2) to produce high-fidelity results.
-4. True results enter the dataset with strict provenance.
-5. Active learning retrains the surrogate; uncertainty estimation guides which candidates go to expensive simulations.
+```
+┌─────────────────────────────────────┐
+│   Frontend (Next.js + React)        │
+│   Port 4002                         │
+└──────────┬──────────────────────────┘
+           │ REST API
+           ▼
+┌──────────────────────────────────────┐
+│   Backend (FastAPI)                 │
+│   Port 8000                        │
+│   ├── Airfoil Geometry              │
+│   ├── SMA Engineering               │
+│   ├── ML/AI Models                  │
+│   ├── Optimization Engine           │
+│   ├── Simulation Adapters          │
+│   └── Research Database             │
+└──────────┬────────────────────────────┘
+           │ SQL
+           ▼
+      SQLite/PostgreSQL
+```
 
-## Reference
+## Prerequisites
 
-Bourisli, R., Ibrahim, N., Alajmi, M. (2025). "Morphing and control of airfoils for optimum lift-to-drag ratio using shape-memory alloy with particle swarm optimization of PARSEC parameters", *Engineering Applications of Computational Fluid Mechanics*. DOI: [10.1080/19942060.2025.2525904](https://doi.org/10.1080/19942060.2025.2525904)
+### Windows PowerShell
 
-NACA 2411 reference values (for validation context only; **do not** fabricate a full dataset):
-- Z_up = 0.07912 (orig), 0.07966 (opt)
-- Z_xxup = -0.6448 (orig), -0.6473 (opt)
-- Z_lo = -0.03379 (orig), -0.03200 (opt)
-- Z_xxlo = 0.6748 (orig), 0.6800 (opt)
+- Node.js 20+ (LTS)
+- Python 3.11 or 3.13
+- Git
+- PowerShell 7+ or Windows PowerShell
 
-## Modes
+### Linux/macOS
 
-- **DEMO/SYNTHETIC** — Reduced-order models; works with zero ANSYS dependencies.
-- **XFOIL/SU2** — Open-source simulation for intermediate fidelity.
-- **ANSYS** — High-fidelity CFD + FEA via file exchange or PyAnsys (when available).
+- Node.js 20+ (LTS)
+- Python 3.11 or 3.13
+- Git
+- Bash
 
-Every result must display **DATA SOURCE** and **VALIDATION LEVEL**. Claims like "AI optimized", "ANSYS validated", or "experimental" are **never** made unless the underlying data actually exists.
+## Installation
 
-## Validation Levels
+### Windows PowerShell Setup
 
-| Level | Description |
-|---|---|
-| 0 | Analytical |
-| 1 | Reduced-order |
-| 2 | XFOIL |
-| 3 | SU2 |
-| 4 | ANSYS CFD |
-| 5 | ANSYS CFD + FEA |
-| 6 | Experimental |
+```powershell
+# Clone repository
+git clone https://github.com/Keerrthanahey/AeroMorphNet.git
+cd AeroMorphNet
 
-## Repository Structure
+# Backend setup
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# Generate database and train initial model
+python setup_ml.py
+
+# Frontend setup (open new PowerShell window)
+cd frontend
+npm install
+```
+
+### Linux/macOS Setup
+
+```bash
+# Clone repository
+git clone https://github.com/Keerrthanahey/AeroMorphNet.git
+cd AeroMorphNet
+
+# Backend setup
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Generate database and train initial model
+python setup_ml.py
+
+# Frontend setup (open new terminal)
+cd frontend
+npm install
+```
+
+## Running Locally
+
+### Start Backend
+
+```powershell
+# PowerShell - from backend directory
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Access API: `http://localhost:8000`  
+Swagger UI: `http://localhost:8000/docs`
+
+### Start Frontend
+
+```powershell
+# PowerShell - from frontend directory
+npm run dev -- --port 4002
+```
+
+Access: `http://localhost:4002`
+
+### Configuration
+
+#### Backend `.env` (already provided)
+
+```
+APP_NAME=AeroMorphNet API
+APP_ENV=development
+DEBUG=true
+DATABASE_URL=sqlite:///./aeromorphnet.db
+CORS_ORIGINS=http://localhost:4002,http://localhost:3000
+ANSYS_BRIDGE_ENABLED=false
+```
+
+#### Frontend Environment
+
+Create `frontend/.env.local`:
+
+```
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+```
+
+## Usage Workflow
+
+### 1. Generate Airfoil Geometry
+
+```bash
+POST http://localhost:8000/api/v1/airfoils/generate
+{
+  "method": "naca",
+  "code": "2411"
+}
+```
+
+### 2. Configure SMA Actuator
+
+```bash
+POST http://localhost:8000/api/v1/sma/configurations
+{
+  "num_actuators": 2,
+  "activation_temp": 70,
+  "displacement_mm": 2.0
+}
+```
+
+### 3. Get AI Prediction
+
+```bash
+POST http://localhost:8000/api/v1/predictions
+{
+  "AoA": 5.0,
+  "velocity": 10.0,
+  "Re": 100000,
+  "Mach": 0.1,
+  "density": 1.225,
+  "thickness_tc": 0.12,
+  "camber_mc": 0.04,
+  "x_crest_upper": 0.4,
+  "x_crest_lower": 0.4,
+  "num_actuators": 2,
+  "sma_activation": 0.5,
+  "sma_displacement": 1.5
+}
+```
+
+### 4. Run Optimization
+
+```bash
+POST http://localhost:8000/api/v1/optimization/jobs
+{
+  "objective": "maximize_LD",
+  "n_iterations": 50,
+  "swarm_size": 20
+}
+```
+
+### 5. Execute Simulation
+
+```bash
+POST http://localhost:8000/api/v1/simulations/jobs
+{
+  "adapter": "synthetic",
+  "design_config": {}
+}
+```
+
+## Database
+
+### Initialize Migrations
+
+```bash
+# From backend directory
+alembic upgrade head
+```
+
+### Create New Migration
+
+```bash
+alembic revision --autogenerate -m "description"
+alembic upgrade head
+```
+
+## Model Training
+
+### Generate Synthetic Dataset
+
+```python
+from app.ml.data.dataset import generate_synthetic_aerodynamic_dataset
+
+df = generate_synthetic_aerodynamic_dataset(n_samples=500)
+```
+
+### Train Model
+
+```python
+from app.ml.training.trainer import train_model, TrainingConfig
+
+config = TrainingConfig(epochs=50, batch_size=32)
+results = train_model(
+    dataset_path="data/processed/synthetic_aerodynamic_v1.parquet",
+    output_dir="artifacts/models/aeromorphnet_v1",
+    config=config
+)
+```
+
+### Use Pre-trained Model
+
+Models are automatically loaded from `artifacts/models/aeromorphnet_v1/` on first prediction request.
+
+## Docker Compose (Optional)
+
+```yaml
+# docker-compose.yml provided for PostgreSQL development
+docker compose up
+```
+
+## Testing
+
+### Backend Tests
+
+```bash
+# From backend directory
+python -m pytest tests/ -v
+```
+
+### Frontend Type Checking
+
+```bash
+# From frontend directory
+npx tsc --noEmit
+npm run lint
+npm run build
+```
+
+## Scientific Assumptions & Limitations
+
+### Data Provenance
+
+- **SYNTHETIC**: Analytically generated data using documented approximations
+- **SURROGATE**: Predictions from the trained ML model
+- **EXPERIMENTAL**: From physical testing (not yet available)
+- **SOLVER**: From external CFD/FEA solvers
+
+### Model Validation
+
+- The trained AeroMorphNet model uses a synthetic dataset for development/demonstration
+- Model predictions on synthetic data should NOT be treated as validated aerodynamic results
+- All model predictions must be marked with dataset source and should be validated against experimental or high-fidelity CFD data before use in design decisions
+
+### External Solvers
+
+- **XFOIL**: Optional, requires separate installation
+- **SU2**: Optional, requires separate installation  
+- **ANSYS Fluent/Mechanical**: Optional, requires licensed software
+- Synthetic adapter always available for demonstration
+
+### Airfoil Geometry
+
+- NACA generation uses standard 4-digit formulation
+- PARSEC implementation is approximate and simplified
+- Geometries should be validated in CAD/CFD before structural analysis
+
+### SMA Modeling
+
+- Actuator estimates are simplified analytical approximations
+- Full constitutive material modeling not implemented
+- Pre-strain, hysteresis, and temperature dynamics are approximated
+
+## Deployment
+
+### Vercel (Frontend)
+
+```bash
+# Configure in vercel.json
+# Set NEXT_PUBLIC_API_BASE_URL to production backend URL
+vercel deploy
+```
+
+### Backend Deployment
+
+Suitable hosting for FastAPI:
+- Render.com
+- Railway
+- AWS Elastic Beanstalk
+- Docker on any VPS
+
+### Environment Variables for Production
+
+```
+APP_ENV=production
+DATABASE_URL=postgresql://...
+CORS_ORIGINS=https://yourdomain.com
+```
+
+## API Documentation
+
+After starting the backend, navigate to:
+
+`http://localhost:8000/docs` - Swagger UI  
+`http://localhost:8000/redoc` - ReDoc
+
+## Troubleshooting
+
+### Port Already in Use
+
+```bash
+# Find and kill process on port 8000 (Linux/macOS)
+lsof -i :8000 | grep LISTEN | awk '{print $2}' | xargs kill -9
+
+# Windows
+netstat -ano | findstr :8000
+taskkill /PID <PID> /F
+```
+
+### Model Not Loading
+
+Ensure `artifacts/models/aeromorphnet_v1/` exists and contains:
+- `model.pt` - PyTorch model checkpoint
+- `metadata.json` - Training metadata
+- `scaler.json` - Feature scalers
+
+Run `python setup_ml.py` to generate these.
+
+### Database Errors
+
+```bash
+# Reset SQLite database
+rm aeromorphnet.db
+python -m uvicorn app.main:app --port 8000
+```
+
+## Project Structure
 
 ```
 AeroMorphNet/
-├── backend/        # FastAPI + SQLAlchemy + Celery + schemas API
-├── frontend/       # Next.js 15 + TypeScript + Tailwind + shadcn/ui + Framer Motion
-├── ml/             # PyTorch models, baselines, datasets
-├── simulation/     # PARSEC, SMA, PSO, reduced-order models
-├── ansys_bridge/   # File-exchange bridge (Windows-friendly) + optional PyAnsys
-├── schemas/        # Shared JSON schemas (design, simulation result, optimization)
-├── docs/           # Architecture, ML, ANSYS integration, methodology, etc.
-├── tests/          # Test suites (backend/frontend)
-├── data/           # raw/processed/ansys/experimental/synthetic + metadata
-└── exchange/       # incoming/running/completed/failed for ANSYS file I/O
+├── frontend/                 # Next.js application
+│   ├── src/
+│   │   ├── app/            # Page routes
+│   │   ├── components/     # React components
+│   │   ├── services/       # API client
+│   │   └── types/          # TypeScript definitions
+│   └── package.json
+├── backend/                 # FastAPI application
+│   ├── app/
+│   │   ├── main.py        # FastAPI app
+│   │   ├── models.py      # SQLAlchemy ORM
+│   │   ├── api/           # Route modules
+│   │   ├── services/      # Business logic
+│   │   ├── ml/            # ML/AI pipeline
+│   │   │   ├── data/      # Dataset utilities
+│   │   │   ├── models/    # NN architectures
+│   │   │   ├── training/  # Training pipeline
+│   │   │   └── inference/ # Prediction service
+│   │   └── ...
+│   ├── tests/
+│   ├── alembic/           # Database migrations
+│   ├── setup_ml.py        # Initial setup
+│   └── requirements.txt
+├── data/                   # Datasets
+├── artifacts/              # Model checkpoints
+└── README.md
 ```
 
-## Shared Contract
+## Contributing
 
-`schemas/design_schema.json` — defines the canonical design exchanged with ANSYS (PARSEC, SMA positions/activation/displacement, morphing angle, flight condition).
+1. Create a feature branch: `git checkout -b feature/xyz`
+2. Make changes preserving working code
+3. Add tests
+4. Commit: `git commit -m "feat: xyz"`
+5. Push: `git push origin feature/xyz`
+6. Create Pull Request
 
-`schemas/simulation_result_schema.json` — result contract with mandatory provenance (`source`, `status`, `converged`, `timestamp`, `validation_level`). Rejects unknown source labels.
+## References
 
-`schemas/optimization_result_schema.json` — optimization run output; `method` must reflect what was actually executed.
-
-## Getting Started
-
-### Backend
-
-```bash
-cd backend
-python -m venv ../.venv
-../.venv/Scripts/python -m pip install -r requirements.txt -r requirements-dev.txt
-../.venv/Scripts/python -m pytest
-../.venv/Scripts/uvicorn app.main:app --reload --port 8000
-```
-
-API: `http://localhost:8000/api/health`, `http://localhost:8000/docs`.
-
-### Frontend
-
-```bash
-cd frontend
-npm run dev  # or npm run build --webpack
-```
-
-## ANSYS Integration
-
-Implemented in two phases:
-1. **File-based (primary)** — AeroMorphNet writes `exchange/incoming/design_*.json`; ANSYS reads it, runs CFD/FEA, writes `exchange/completed/design_*_result.json`. Safe, independent.
-2. **Live (optional)** — PyMechanical/PyWorkbench/PyOptiSLang via adapters. Never required.
-
-See `docs/ANSYS_INTEGRATION.md` (placeholder to be expanded as integration matures).
-
-## Development Principles
-
-- **No fabricated results** — synthetic/reduced-order only; ANSYS/experimental only when actually produced.
-- **Explicit provenance** — every scientific row stores `design_id`, `source`, `model_version`, `simulation_version`, `geometry_version`, `ansys_version`, `solver`, `converged`, `validation_level`.
-- **Fail closed** — unknown fields rejected by JSON Schema; integrations show `NOT CONNECTED` when unavailable.
-- **Research reproducibility** — Parquet + manifest, immutable exchange files, versioned models.
-- **Phased implementation** — Phase 1 complete (scaffolding + schemas + backend + frontend). Next: Phase 2 (PARSEC engine).
+- [FastAPI Docs](https://fastapi.tiangolo.com/)
+- [Next.js Docs](https://nextjs.org/docs)
+- [PyTorch Docs](https://pytorch.org/docs/)
+- [SQLAlchemy Docs](https://docs.sqlalchemy.org/)
+- [Alembic Docs](https://alembic.sqlalchemy.org/)
 
 ## License
 
-TBD (research use).
+MIT License - See LICENSE file
+
+## Support
+
+For issues or questions:
+- GitHub Issues: https://github.com/Keerrthanahey/AeroMorphNet/issues
+- Discussions: https://github.com/Keerrthanahey/AeroMorphNet/discussions
+
+---
+
+**Status**: Alpha - Development and testing in progress  
+**Last Updated**: 2025  
+**Maintained by**: AeroMorphNet Research Team

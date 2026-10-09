@@ -1,12 +1,43 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import __version__
 from app.api import health, schemas
+from app.api.routes import (
+    airfoils,
+    ansys,
+    datasets,
+    designs,
+    experiments,
+    models,
+    optimization,
+    predictions,
+    simulations,
+    sma,
+    training,
+)
 from app.config import get_settings
 
 settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Create tables for local development. In Docker/PostgreSQL run
+    # `alembic upgrade head` instead; create_all is idempotent and safe here.
+    from app.db import Base, engine
+    import app.models  # noqa: F401 - register mappers
+
+    Base.metadata.create_all(bind=engine)
+    # Ensure exchange directories exist.
+    settings.exchange_incoming.mkdir(parents=True, exist_ok=True)
+    settings.exchange_outgoing.mkdir(parents=True, exist_ok=True)
+    settings.artifacts_dir.mkdir(parents=True, exist_ok=True)
+    yield
+
 
 app = FastAPI(
     title=settings.app_name,
@@ -16,6 +47,7 @@ app = FastAPI(
         "Surrogate-assisted ANSYS optimisation loop with active learning."
     ),
     contact={"name": "AeroMorphNet Research Team"},
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -28,6 +60,17 @@ app.add_middleware(
 
 app.include_router(health.router)
 app.include_router(schemas.router)
+app.include_router(designs.router)
+app.include_router(airfoils.router)
+app.include_router(sma.router)
+app.include_router(predictions.router)
+app.include_router(optimization.router)
+app.include_router(simulations.router)
+app.include_router(datasets.router)
+app.include_router(models.router)
+app.include_router(training.router)
+app.include_router(experiments.router)
+app.include_router(ansys.router)
 
 
 @app.exception_handler(Exception)

@@ -1,0 +1,41 @@
+{
+  "name": "synthetic-demo",
+  "source": "synthetic",
+  "generation_model": "aeromorphnet-synthetic-v1",
+  "n_samples": 120,
+  "seed": 11,
+  "validation_level": 0,
+  "units": {
+    "AoA_deg": "dimensionless",
+    "Re": "dimensionless",
+    "Mach": "dimensionless",
+    "Z_up": "dimensionless",
+    "Z_xxup": "dimensionless",
+    "Z_lo": "dimensionless",
+    "Z_xxlo": "dimensionless",
+    "SMA_activation": "dimensionless",
+    "SMA_displacement": "dimensionless",
+    "morphing_angle_deg": "dimensionless"
+  },
+  "features": [
+    "AoA_deg",
+    "Re",
+    "Mach",
+    "Z_up",
+    "Z_xxup",
+    "Z_lo",
+    "Z_xxlo",
+    "SMA_activation",
+    "SMA_displacement",
+    "morphing_angle_deg"
+  ],
+  "targets": [
+    "CL",
+    "CD",
+    "LD",
+    "stress_max_MPa",
+    "deformation_max_mm",
+    "energy_J"
+  ],
+  "disclaimer": "Synthetic low-fidelity demonstrator data. Not experimental or validated CFD/FEA data. Do not cite for aerodynamic or structural performance claims."
+}
