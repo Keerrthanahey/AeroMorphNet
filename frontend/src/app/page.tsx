@@ -1,12 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   Activity, ArrowDown, ArrowRight, ArrowUpRight, Atom, Box, Cpu,
   Gauge, Layers3, Orbit, Plane, Sparkles, Waves, Wind, Zap,
 } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const Aircraft3D = dynamic(() => import("@/components/aircraft-3d"), {
+  ssr: false,
+  loading: () => <img src="/aero-noir-aircraft.png" alt="Aircraft climbing through dark clouds" className="aero-model-poster" />,
+});
 
 const stats = [
   { value: "01", label: "Adaptive airfoil system" },
@@ -31,50 +37,45 @@ const steps = [
   ["04", "Validate the design", "Compare predictions with available CFD and FEA evidence."],
 ];
 
-function Aircraft() {
-  return (
-    <svg viewBox="0 0 900 420" role="img" aria-label="Technical line illustration of an adaptive aircraft" className="aircraft-svg">
-      <defs>
-        <linearGradient id="planeStroke" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#dff8ff" />
-          <stop offset="52%" stopColor="#45c8ff" />
-          <stop offset="100%" stopColor="#3975ff" />
-        </linearGradient>
-        <filter id="planeGlow"><feGaussianBlur stdDeviation="5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-      </defs>
-      <g fill="none" stroke="url(#planeStroke)" strokeWidth="1.6" strokeLinejoin="round" filter="url(#planeGlow)">
-        <path d="M90 225 L378 201 L512 80 Q528 67 546 75 L573 88 L508 192 L765 174 Q790 173 807 189 L824 205 L807 220 L510 238 L568 320 L547 333 L518 326 L406 246 L166 266 L125 253 L90 225Z" />
-        <path d="M90 225 L510 238 M378 201 L406 246 M512 80 L518 326 M573 88 L568 320" opacity=".65" />
-        <path d="M125 253 L166 266 L166 282 L146 293 L112 273Z" opacity=".8" />
-        <path d="M765 174 L807 189 L824 205 L807 220" opacity=".7" />
-        <path d="M235 215 L380 206 L498 111 M235 215 L390 238 L530 316" strokeDasharray="5 7" opacity=".7" />
-        <path d="M360 202 L390 237 M430 197 L454 245 M490 193 L518 238" opacity=".5" />
-      </g>
-      <g fill="#7ddcff" opacity=".9">
-        <circle cx="510" cy="238" r="4" /><circle cx="378" cy="201" r="3" /><circle cx="518" cy="326" r="3" />
-      </g>
-      <g fill="none" stroke="#3b9dce" strokeWidth="1" strokeDasharray="4 8" opacity=".45">
-        <path d="M45 95 H270 M625 55 H850 M30 350 H270 M660 365 H865" />
-        <circle cx="690" cy="105" r="55" /><circle cx="690" cy="105" r="78" />
-      </g>
-    </svg>
-  );
-}
-
 export default function HomePage() {
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 130]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.82], [1, 0.25]);
+  const stageLabels = ["FRONT THREE-QUARTER", "SIDE PROFILE", "ELEVATED VIEW", "COCKPIT DETAIL", "ENGINE / REAR"];
+  const [stage, setStage] = useState(0);
+  const transitionLock = useRef(false);
+  const touchStart = useRef<number | null>(null);
+  const changeStage = (direction: number) => {
+    if (transitionLock.current) return;
+    const next = Math.max(0, Math.min(4, stage + direction));
+    if (next === stage) return;
+    transitionLock.current = true;
+    setStage(next);
+    window.setTimeout(() => { transitionLock.current = false; }, 2400);
+  };
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    const wheel = (event: WheelEvent) => {
+      const direction = Math.sign(event.deltaY);
+      if ((direction > 0 && stage < 4) || (direction < 0 && stage > 0) || transitionLock.current) {
+        event.preventDefault();
+        if (!transitionLock.current) changeStage(direction);
+      }
+    };
+    hero.addEventListener("wheel", wheel, { passive: false });
+    return () => hero.removeEventListener("wheel", wheel);
+  }, [stage]);
 
   return (
     <main className="aero-home overflow-hidden">
-      <section ref={heroRef} className="aero-hero relative flex min-h-[100svh] items-center px-6 pb-20 pt-32 sm:px-10 lg:px-16">
+      <section ref={heroRef} tabIndex={0} onKeyDown={(event) => { if (event.key === "ArrowDown" || event.key === "PageDown") { event.preventDefault(); changeStage(1); } if (event.key === "ArrowUp" || event.key === "PageUp") { event.preventDefault(); changeStage(-1); } }} onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientY ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const delta = touchStart.current - (event.changedTouches[0]?.clientY ?? touchStart.current); if (Math.abs(delta) > 45) changeStage(Math.sign(delta)); touchStart.current = null; }} className={`aero-hero relative flex min-h-[100svh] items-center px-6 pb-20 pt-32 sm:px-10 lg:px-16 hero-stage-${stage}`}>
         <div className="hero-grid absolute inset-0" />
         <div className="hero-orbit hero-orbit-one" /><div className="hero-orbit hero-orbit-two" />
         <div className="hero-noise absolute inset-0" />
         <motion.div style={{ y: heroY, opacity: heroOpacity }} className="relative z-10 mx-auto grid w-full max-w-[1440px] items-center gap-12 lg:grid-cols-[.92fr_1.08fr]">
-          <div className="max-w-2xl">
+          <div className="hero-copy max-w-2xl">
             <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="mb-8 inline-flex items-center gap-3 rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-4 py-2 text-[10px] font-semibold uppercase tracking-[.28em] text-cyan-200">
               <span className="live-dot" /> Adaptive aerospace intelligence
             </motion.div>
@@ -97,17 +98,14 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="aircraft-stage relative mx-auto w-full max-w-[760px]">
-            <div className="stage-topline"><span>AMN / FLIGHT SYSTEM 001</span><span>CONCEPT VISUALISATION</span></div>
-            <motion.div className="plane-flight" initial={{ opacity: 0, x: 80, rotate: -5 }} animate={{ opacity: 1, x: 0, rotate: 0 }} transition={{ duration: 1.4, ease: [.16, 1, .3, 1] }}>
-              <Aircraft />
-            </motion.div>
-            <div className="flight-path" />
-            <div className="stage-coordinate coordinate-a"><span>01 / WING GEOMETRY</span><b>PARSEC</b></div>
-            <div className="stage-coordinate coordinate-b"><span>02 / ACTUATION</span><b>SMA MORPHING</b></div>
-            <div className="stage-coordinate coordinate-c"><span>03 / INTELLIGENCE</span><b>AI SURROGATE</b></div>
+          <div className="aircraft-stage aero-noir-stage relative mx-auto w-full max-w-[760px]">
+            <Aircraft3D stage={stage} className="aero-model-layer" />
+            <div className="aero-noir-shade" />
+            <div className="stage-topline"><span>AMN / FLIGHT STUDY 001</span><span>3D MODEL / CAMERA STUDY</span></div>
+            <div className="stage-coordinate camera-caption"><span>CAMERA SEQUENCE / 0{stage + 1}</span><b>{stageLabels[stage]}</b></div>
             <div className="stage-crosshair crosshair-a">+</div><div className="stage-crosshair crosshair-b">+</div>
-            <div className="stage-footer"><span>ADAPTIVE AERODYNAMICS</span><span>01 — 04</span></div>
+            <div className="stage-sequence" aria-label="Aircraft camera stages">{stageLabels.map((label, index) => <button key={label} aria-label={`Show ${label.toLowerCase()}`} aria-current={stage === index ? "step" : undefined} onClick={() => { if (stage !== index && !transitionLock.current) { setStage(index); transitionLock.current = true; window.setTimeout(() => { transitionLock.current = false; }, 2400); } }} className={`stage-step ${stage === index ? "stage-step-active" : ""}`}><i />{label}</button>)}</div>
+            <div className="stage-footer"><span>SCROLL / SWIPE / ARROW KEYS</span><span>0{stage + 1} — 05</span></div>
           </div>
         </motion.div>
         <div className="hero-bottom absolute inset-x-6 bottom-0 flex items-center justify-between border-t border-white/10 py-5 text-[9px] uppercase tracking-[.3em] text-slate-500 sm:inset-x-10 lg:inset-x-16">
@@ -130,7 +128,7 @@ export default function HomePage() {
             <p className="max-w-2xl text-sm leading-8 text-slate-400 lg:justify-self-end">A connected workflow for investigating how an aircraft wing can adapt its shape to changing operating conditions. From parametric geometry to material actuation, machine learning and simulation-led validation.</p>
           </motion.div>
           <div className="capability-grid grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {capabilities.map((item, i) => <motion.div key={item.n} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .55, delay: (i % 3) * .08 }} whileHover={{ y: -7 }} className="capability-card group">
+            {capabilities.map((item, i) => <motion.div key={item.n} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }} transition={{ duration: .55, delay: (i % 3) * .08 }} whileHover={{ y: -7 }} onPointerMove={(event) => { const box = event.currentTarget.getBoundingClientRect(); const px = (event.clientX - box.left) / box.width; const py = (event.clientY - box.top) / box.height; event.currentTarget.style.setProperty("--mx", `${px * 100}%`); event.currentTarget.style.setProperty("--my", `${py * 100}%`); event.currentTarget.style.setProperty("--rx", `${(0.5 - py) * 3}deg`); event.currentTarget.style.setProperty("--ry", `${(px - 0.5) * 4}deg`); }} onPointerLeave={(event) => { event.currentTarget.style.setProperty("--rx", "0deg"); event.currentTarget.style.setProperty("--ry", "0deg"); }} className="capability-card group">
               <div className="mb-12 flex items-start justify-between"><span className="text-[10px] tracking-[.25em] text-cyan-300/70">{item.n} / 06</span><item.icon size={23} strokeWidth={1.25} className="text-cyan-300 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" /></div>
               <p className="mb-3 text-[9px] tracking-[.25em] text-slate-500">{item.tag}</p><h3 className="mb-4 text-xl font-medium tracking-tight text-white">{item.title}</h3><p className="min-h-[76px] text-sm leading-7 text-slate-400">{item.text}</p>
               <Link href={item.href} className="mt-7 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.2em] text-cyan-200">Explore module <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" /></Link>
