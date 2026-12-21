@@ -12,6 +12,7 @@ from app.api.routes import (
     datasets,
     designs,
     experiments,
+    ml_sma,
     models,
     optimization,
     predictions,
@@ -71,6 +72,7 @@ app.include_router(models.router)
 app.include_router(training.router)
 app.include_router(experiments.router)
 app.include_router(ansys.router)
+app.include_router(ml_sma.router)
 
 
 @app.exception_handler(Exception)

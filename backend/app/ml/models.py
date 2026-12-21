@@ -83,15 +83,17 @@ def make_baselines() -> dict[str, SklearnMultiTarget]:
 # PyTorch multi-head surrogate
 # --------------------------------------------------------------------------
 
+TORCH_IMPORT_ERROR: str | None = None
 try:  # torch is optional at import time so the API can start without it
     import torch
     from torch import nn
 
     TORCH_AVAILABLE = True
-except Exception:  # pragma: no cover
+except Exception as exc:  # pragma: no cover - depends on the environment
     torch = None  # type: ignore
     nn = None  # type: ignore
     TORCH_AVAILABLE = False
+    TORCH_IMPORT_ERROR = f"{type(exc).__name__}: {exc}"
 
 
 # feature groups (indices into FEATURE_NAMES)

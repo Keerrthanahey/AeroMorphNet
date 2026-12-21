@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Sparkles, BarChart3, Network, Cpu, Box } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { BarChart3, Network, Cpu, Box } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatusStrip } from "@/components/status-strip";
+import { cn } from "@/lib/utils";
 
 const stats = [
   { label: "PARSEC Params", value: 4, suffix: "", icon: Box },
@@ -43,31 +45,7 @@ const features = [
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-slate-950/60 backdrop-blur-xl">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-cyan-400" />
-            <span className="text-sm font-semibold uppercase tracking-[0.6em] text-slate-200">
-              AeroMorphNet
-            </span>
-          </div>
-          <div className="hidden gap-6 text-xs font-medium uppercase tracking-[0.4em] text-slate-400 md:flex">
-            <Link href="/research">Research</Link>
-            <Link href="/ai-lab">AI Lab</Link>
-            <Link href="/airfoil">Airfoil</Link>
-            <Link href="/sma">SMA</Link>
-            <Link href="/ansys">ANSYS</Link>
-            <Link href="/optimization">Optimization</Link>
-            <Link href="/digital-twin">Digital Twin</Link>
-            <Link href="/models">Models</Link>
-          </div>
-          <Button  size="sm" className="border-cyan-400/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20">
-            <Link href="/ai-lab">Launch AI Lab</Link>
-          </Button>
-        </nav>
-      </header>
-
-      <section className="relative flex min-h-screen items-center justify-center overflow-hidden pt-20">
+      <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pt-24">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.16),_transparent_55%)]" />
         <div className="absolute inset-0 -z-20 bg-[linear-gradient(180deg,_rgba(15,23,42,1)_0%,_rgba(2,6,23,1)_100%)]" />
         <motion.div
@@ -87,12 +65,27 @@ export default function HomePage() {
             Surrogate-assisted ANSYS loop with active learning and explicit data provenance.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Button  size="lg" className="border-cyan-400/60 bg-cyan-500/20 text-cyan-100 hover:bg-cyan-500/30">
-              <Link href="/ai-lab">Launch AI Lab</Link>
-            </Button>
-            <Button  size="lg" variant="ghost" className="border-white/10 text-slate-200 hover:bg-white/5">
-              <Link href="/research">Explore Research</Link>
-            </Button>
+            <Link
+              href="/ai-lab"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "border-cyan-400/60 bg-cyan-500/20 text-cyan-100 hover:bg-cyan-500/30",
+              )}
+            >
+              Launch AI Lab
+            </Link>
+            <Link
+              href="/research"
+              className={cn(
+                buttonVariants({ size: "lg", variant: "ghost" }),
+                "border-white/10 text-slate-200 hover:bg-white/5",
+              )}
+            >
+              Explore Research
+            </Link>
+          </div>
+          <div className="mt-12 w-full max-w-3xl">
+            <StatusStrip />
           </div>
         </motion.div>
       </section>

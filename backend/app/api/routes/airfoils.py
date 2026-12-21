@@ -1,71 +1,120 @@
-"""Airfoil endpoints."""
+"""Airfoil geometry generation, validation and persistence routes."""
 
-from fastapi import APIRouter, HTTPException
+from __future__ import annotations
 
-from app.services.airfoil import naca_4digit, parsec_geometry, validate_airfoil, compute_airfoil_properties
+import numpy as np
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from app.db import get_db
+from app.models import AirfoilConfiguration
+from app.schemas import AirfoilGenerateRequest, AirfoilSaveRequest
+from app.services import airfoil as naca
+from app.services.parsec import parsec_geometry, parsec_properties, parsec_valid
 
 router = APIRouter(prefix="/api/v1/airfoils", tags=["airfoils"])
 
 
-@router.post("/generate")
-def generate_airfoil(params: dict):
-    """Generate an airfoil geometry."""
-    method = params.get("method", "naca")
+def _serialize(a: AirfoilConfiguration) -> dict:
+    return {
+        "id": a.id,
+        "name": a.name,
+        "family": a.family,
+        "Z_up": a.Z_up,
+        "Z_xxup": a.Z_xxup,
+        "Z_lo": a.Z_lo,
+        "Z_xxlo": a.Z_xxlo,
+        "notes": a.notes,
+        "created_at": a.created_at.isoformat() if a.created_at else None,
+    }
 
+
+@router.post("/generate")
+def generate(payload: AirfoilGenerateRequest) -> dict:
     try:
-        if method == "naca":
-            code = params.get("code", "0012")
-            result = naca_4digit(code, n_points=100)
-            properties = compute_airfoil_properties(result["upper"], result["lower"])
-            return {
-                "method": "naca",
-                "code": code,
-                "upper_surface": result["upper"][:10],  # Sample for API
-                "lower_surface": result["lower"][:10],
-                "properties": properties,
-                "n_total_points": 100,
-            }
-        elif method == "parsec":
-            result = parsec_geometry(
-                rle=params.get("rle", 0.01),
-                x_up=params.get("x_up", 0.4),
-                z_up=params.get("z_up", 0.05),
-                x_lo=params.get("x_lo", 0.4),
-                z_lo=params.get("z_lo", -0.02),
-            )
-            properties = compute_airfoil_properties(result["upper"], result["lower"])
-            return {
-                "method": "parsec",
-                "upper_surface": result["upper"][:10],
-                "lower_surface": result["lower"][:10],
-                "properties": properties,
-                "n_total_points": 100,
-            }
+        if payload.family in ("NACA2411", "NACA0012"):
+            code = "2411" if payload.family == "NACA2411" else "0012"
+            geom = naca.naca_4digit(code, n_points=payload.n_points)
+            props = naca.compute_airfoil_properties(geom["upper"], geom["lower"])
         else:
-            raise ValueError(f"Unknown method: {method}")
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+            geom = parsec_geometry(
+                payload.Z_up, payload.Z_xxup, payload.Z_lo, payload.Z_xxlo, n_points=payload.n_points
+            )
+            props = parsec_properties(geom["upper"], geom["lower"])
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    valid, errors = parsec_valid(geom["upper"], geom["lower"])
+    return {
+        "family": payload.family,
+        "chord": 1.0,
+        "units": {"x": "x/c", "z": "z/c"},
+        "upper": geom["upper"],
+        "lower": geom["lower"],
+        "coefficients": geom.get("coefficients"),
+        "properties": props,
+        "validation": {"valid": valid, "errors": errors},
+    }
 
 
 @router.post("/validate")
-def validate_geometry(params: dict):
-    """Validate airfoil geometry."""
+def validate(payload: dict) -> dict:
+    upper = payload.get("upper")
+    lower = payload.get("lower")
+    if not upper or not lower:
+        raise HTTPException(status_code=422, detail="upper and lower coordinate lists are required")
+    valid, errors = parsec_valid(upper, lower)
+    props = {}
     try:
-        upper = params.get("upper", [])
-        lower = params.get("lower", [])
-        result = validate_airfoil(upper, lower)
-        return result
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        props = naca.compute_airfoil_properties(upper, lower)
+    except Exception:
+        pass
+    return {"valid": valid, "errors": errors, "properties": props}
 
 
 @router.get("")
-def list_airfoils():
-    """List saved airfoils."""
-    return {"items": [], "total": 0}
+def list_airfoils(
+    skip: int = 0, limit: int = Query(50, ge=1, le=500), db: Session = Depends(get_db)
+) -> dict:
+    q = db.query(AirfoilConfiguration).order_by(AirfoilConfiguration.created_at.desc())
+    return {"items": [_serialize(a) for a in q.offset(skip).limit(limit).all()], "total": q.count()}
 
 
-@router.post("")
-def save_airfoil(airfoil: dict):
-    """Save an airfoil configuration."""
-    return {"id": "airfoil_1", "name": airfoil.get("name"), "saved": True}
+@router.post("", status_code=201)
+def save_airfoil(payload: AirfoilSaveRequest, db: Session = Depends(get_db)) -> dict:
+    try:
+        parsec_geometry(payload.Z_up, payload.Z_xxup, payload.Z_lo, payload.Z_xxlo)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    row = AirfoilConfiguration(
+        name=payload.name,
+        family=payload.family,
+        Z_up=payload.Z_up,
+        Z_xxup=payload.Z_xxup,
+        Z_lo=payload.Z_lo,
+        Z_xxlo=payload.Z_xxlo,
+        notes=payload.notes,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return _serialize(row)
+
+
+@router.get("/{airfoil_id}")
+def get_airfoil(airfoil_id: str, n_points: int = Query(160, ge=20, le=1000), db: Session = Depends(get_db)) -> dict:
+    row = db.query(AirfoilConfiguration).filter(AirfoilConfiguration.id == airfoil_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Airfoil configuration not found")
+    geom = parsec_geometry(row.Z_up, row.Z_xxup, row.Z_lo, row.Z_xxlo, n_points=n_points)
+    valid, errors = parsec_valid(geom["upper"], geom["lower"])
+    return {**_serialize(row), "upper": geom["upper"], "lower": geom["lower"], "validation": {"valid": valid, "errors": errors}}
+
+
+@router.delete("/{airfoil_id}", status_code=204, response_model=None)
+def delete_airfoil(airfoil_id: str, db: Session = Depends(get_db)):
+    row = db.query(AirfoilConfiguration).filter(AirfoilConfiguration.id == airfoil_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Airfoil configuration not found")
+    db.delete(row)
+    db.commit()

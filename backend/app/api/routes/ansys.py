@@ -1,22 +1,42 @@
-"""ANSYS integration endpoints."""
+"""ANSYS file-exchange routes.
 
-from fastapi import APIRouter
+ANSYS itself is never required for the platform to run. These endpoints manage
+the honest, schema-validated file exchange: write a design for an external
+solver, read back a result that a real solver produced, and import a result.
+No result is ever fabricated.
+"""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, HTTPException
+
+from app.ansys_bridge import exchange
+from app.schemas import AnsysExchangeRequest, AnsysImportRequest
 
 router = APIRouter(prefix="/api/v1/ansys", tags=["ansys"])
 
 
 @router.get("/status")
-def ansys_status():
-    """Check ANSYS availability."""
-    return {
-        "fluent_available": False,
-        "mechanical_available": False,
-        "message": "ANSYS integration requires licensed software",
-        "file_exchange_available": True,
-    }
+def ansys_status() -> dict:
+    return exchange.status()
 
 
-@router.post("/import-results")
-def import_ansys_results(result: dict):
-    """Import ANSYS results."""
-    return {"result_id": "ans_1", "imported": True}
+@router.post("/exchange", status_code=201)
+def create_exchange(payload: AnsysExchangeRequest) -> dict:
+    result = exchange.write_design(payload.design)
+    if not result.get("ok"):
+        raise HTTPException(status_code=422, detail=result.get("errors", "invalid design"))
+    return result
+
+
+@router.get("/exchange/{design_id}")
+def get_exchange_result(design_id: str) -> dict:
+    return exchange.read_result(design_id)
+
+
+@router.post("/import")
+def import_result(payload: AnsysImportRequest) -> dict:
+    result = exchange.import_result(payload.result)
+    if not result.get("ok"):
+        raise HTTPException(status_code=422, detail=result.get("errors", "invalid result"))
+    return result

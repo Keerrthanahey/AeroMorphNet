@@ -46,7 +46,7 @@ def test_train_sklearn_roundtrip_and_inference(tmp_path):
 
 def test_train_torch_roundtrip(tmp_path):
     if not model_zoo.torch_available():
-        pytest.skip("PyTorch not installed in this environment")
+        pytest.skip(f"PyTorch unavailable: {model_zoo.TORCH_IMPORT_ERROR}")
     df = synthetic.generate(160, seed=3)
     meta = train_model("aeromorphnet", df, tmp_path, name="ann", epochs=6, seed=3)
     art = tmp_path / "models" / "ann" / "v1"

@@ -1,12 +1,22 @@
+import { PageShell } from "@/components/page-shell";
+import { ResourceList } from "@/components/resource-list";
+import { StatusStrip } from "@/components/status-strip";
+
 export default function AiLabPage() {
   return (
-    <main className="min-h-screen bg-slate-950 px-6 py-24 text-slate-100">
-      <div className="mx-auto max-w-4xl">
-        <h1 className="mb-6 text-3xl font-semibold tracking-tight text-slate-50 sm:text-5xl">AI Lab</h1>
-        <p className="text-sm text-slate-300">
-          Surrogate-assisted loop. Status: Models — <span className="text-amber-300">NOT CONNECTED</span>. ANSYS — <span className="text-amber-300">NOT CONNECTED</span>.
-        </p>
-      </div>
-    </main>
+    <PageShell
+      title="AI Lab"
+      subtitle="Surrogate-assisted loop: train a model on a dataset, predict on candidate designs, then feed the most informative candidates to the solver adapters."
+    >
+      <StatusStrip />
+      <ResourceList
+        path="/api/v1/models"
+        emptyLabel="No trained models yet. POST /api/v1/models/train to fit a surrogate."
+      />
+      <ResourceList
+        path="/api/v1/experiments"
+        emptyLabel="No experiments recorded yet. POST /api/v1/experiments to log a study."
+      />
+    </PageShell>
   );
 }

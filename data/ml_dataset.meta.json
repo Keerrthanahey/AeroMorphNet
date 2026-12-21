@@ -1,0 +1,21 @@
+{
+  "type": "Physics-informed synthetic surrogate training dataset",
+  "method": "Latin Hypercube Sampling (LHS)",
+  "description": "Synthetic CFD/FEA-inspired targets from transparent physics-motivated relations; NOT experimental/CFD measurements",
+  "assumptions_documented": true,
+  "boyd_lagoudas_intended": true,
+  "mindlin_reissner_considered": true,
+  "models_trained": [
+    "RandomForestRegressor",
+    "GradientBoostingRegressor",
+    "GaussianProcessRegressor",
+    "MLPRegressor"
+  ],
+  "num_samples": 1500,
+  "random_seed": 42,
+  "flight_modes": [
+    "take_off",
+    "cruise",
+    "landing"
+  ]
+}
