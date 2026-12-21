@@ -1,435 +1,284 @@
 # AeroMorphNet
 
-**AI-Driven Aerodynamic and SMA Morphing Optimization Network**
+**AI-Driven Aerodynamic and Shape Memory Alloy (SMA) Morphing Optimization Network**
 
-An integrated research and engineering platform for adaptive aircraft wings using Shape Memory Alloy (SMA) actuators, parameterized airfoil geometry, AI-powered aerodynamic prediction, and multi-objective optimization.
+AeroMorphNet is a full-stack research and engineering platform for exploring adaptive wing concepts. It brings together parameterized airfoil geometry, SMA actuation modelling, machine-learning-assisted aerodynamic prediction, optimization workflows, simulation integrations, and experiment management.
 
-## Features
+> **Development status:** Alpha. The platform is under active development. Treat generated datasets and surrogate predictions as research/development outputs until they have been validated against suitable experimental measurements or trusted high-fidelity solver results.
 
-- **Airfoil Design**: NACA 4-digit and PARSEC parameterized geometry generation with validation
-- **SMA Configuration**: Shape Memory Alloy actuator placement and property configuration
-- **AI/ML Prediction**: PyTorch multi-input, multi-output neural network for aerodynamic and structural prediction
-- **Multi-Objective Optimization**: Particle Swarm Optimization for design optimization
-- **Simulation Interface**: Synthetic demonstration adapter with provision for XFOIL, SU2, and ANSYS
-- **Digital Twin**: Interactive 3D visualization of wing geometry and actuation state
-- **Research Workflow**: Experiment tracking and results export
+## What the platform covers
+
+- **Airfoil design:** Generate and work with parameterized airfoil geometries, including NACA and PARSEC-based workflows.
+- **SMA actuation:** Configure actuator parameters and explore temperature-, time-, strain-, force-, and energy-related estimates.
+- **ML-assisted prediction:** Build datasets and train surrogate models for SMA and aerodynamic quantities, including lift coefficient (CL), drag coefficient (CD), and lift-to-drag ratio (L/D).
+- **Optimization:** Explore design optimization workflows, including Particle Swarm Optimization (PSO).
+- **Simulation integration:** Manage simulation adapters and ANSYS exchange workflows. External solver execution depends on the relevant software, installation, licensing, and bridge configuration.
+- **Digital-twin and research workspaces:** Organize designs, models, datasets, predictions, simulations, and experiments through the web interface.
+
+## Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js 16, React 19, TypeScript |
+| UI and visualization | Tailwind CSS, Framer Motion, Three.js, React Three Fiber, Recharts |
+| Backend | Python, FastAPI, Pydantic |
+| Data and persistence | SQLAlchemy, Alembic, SQLite for local development; PostgreSQL support |
+| Scientific computing | NumPy, pandas, PyArrow |
+| ML and optimization | Surrogate-model workflows, scikit-learn-based model training, PSO |
+| API documentation | OpenAPI, Swagger UI, ReDoc |
 
 ## Architecture
 
+```text
+┌──────────────────────────────────────────────┐
+│              Next.js Frontend                │
+│     Design · SMA · AI Lab · Research         │
+│     Models · Datasets · Predictions          │
+└──────────────────────┬───────────────────────┘
+                       │ HTTP / REST
+                       ▼
+┌──────────────────────────────────────────────┐
+│                FastAPI Backend               │
+│                                              │
+│  Airfoils       Designs       SMA            │
+│  Predictions    Optimization  Simulations    │
+│  Datasets       Models        Training       │
+│  Experiments    ANSYS bridge  ML + SMA       │
+└───────────────┬───────────────────┬──────────┘
+                │                   │
+                ▼                   ▼
+       SQL database          Solver / file exchange
+       SQLite or             ANSYS and other
+       PostgreSQL            configured adapters
 ```
-┌─────────────────────────────────────┐
-│   Frontend (Next.js + React)        │
-│   Port 4002                         │
-└──────────┬──────────────────────────┘
-           │ REST API
-           ▼
-┌──────────────────────────────────────┐
-│   Backend (FastAPI)                 │
-│   Port 8000                        │
-│   ├── Airfoil Geometry              │
-│   ├── SMA Engineering               │
-│   ├── ML/AI Models                  │
-│   ├── Optimization Engine           │
-│   ├── Simulation Adapters          │
-│   └── Research Database             │
-└──────────┬────────────────────────────┘
-           │ SQL
-           ▼
-      SQLite/PostgreSQL
+
+## Repository structure
+
+```text
+AeroMorphNet/
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── routes/       # REST API route modules
+│   │   ├── ml/               # ML, SMA physics and optimization logic
+│   │   ├── services/         # Application services
+│   │   ├── config.py         # Backend settings
+│   │   ├── db.py             # Database setup
+│   │   └── main.py           # FastAPI application
+│   ├── alembic/              # Database migrations
+│   ├── scripts/              # Development and pipeline checks
+│   ├── tests/                # Backend tests
+│   └── requirements.txt
+├── data/                     # Dataset files and metadata
+├── frontend/
+│   ├── src/
+│   │   ├── app/              # Next.js routes and workspaces
+│   │   ├── components/       # Shared UI components
+│   │   └── lib/              # API client and frontend utilities
+│   └── package.json
+├── QUICKSTART.md
+└── README.md
 ```
 
-## Prerequisites
+## Getting started
 
-### Windows PowerShell
+### Prerequisites
 
-- Node.js 20+ (LTS)
-- Python 3.11 or 3.13
+- Python 3.11 or newer
+- Node.js 20 or newer
+- npm
 - Git
-- PowerShell 7+ or Windows PowerShell
 
-### Linux/macOS
+### 1. Clone the repository
 
-- Node.js 20+ (LTS)
-- Python 3.11 or 3.13
-- Git
-- Bash
-
-## Installation
-
-### Windows PowerShell Setup
-
-```powershell
-# Clone repository
+```bash
 git clone https://github.com/Keerrthanahey/AeroMorphNet.git
 cd AeroMorphNet
+```
 
-# Backend setup
+### 2. Set up the backend
+
+**Windows PowerShell**
+
+```powershell
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-
-# Generate database and train initial model
-python setup_ml.py
-
-# Frontend setup (open new PowerShell window)
-cd frontend
-npm install
 ```
 
-### Linux/macOS Setup
-
-```bash
-# Clone repository
-git clone https://github.com/Keerrthanahey/AeroMorphNet.git
-cd AeroMorphNet
-
-# Backend setup
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-# Generate database and train initial model
-python setup_ml.py
-
-# Frontend setup (open new terminal)
-cd frontend
-npm install
-```
-
-## Running Locally
-
-### Start Backend
+If PowerShell blocks activation for the current terminal, run:
 
 ```powershell
-# PowerShell - from backend directory
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+.\.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 3. Configure the backend
+
+Review the backend settings and environment configuration before running the service. Use environment variables for deployment-specific values such as the database URL, CORS origins, artifact paths, and ANSYS bridge settings. Do not commit credentials or private environment files.
+
+For local development, the application is configured to initialize its database tables on startup. For a migration-managed database, run:
+
+```bash
+alembic upgrade head
+```
+
+Run this command from the `backend` directory.
+
+### 4. Start the backend
+
+From the `backend` directory, with the virtual environment activated:
+
+```bash
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Access API: `http://localhost:8000`  
-Swagger UI: `http://localhost:8000/docs`
+Backend endpoints:
 
-### Start Frontend
+- API: http://localhost:8000
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
 
-```powershell
-# PowerShell - from frontend directory
-npm run dev -- --port 4002
+### 5. Set up and start the frontend
+
+Open a second terminal at the repository root:
+
+```bash
+cd frontend
+npm install
 ```
-
-Access: `http://localhost:4002`
-
-### Configuration
-
-#### Backend `.env` (already provided)
-
-```
-APP_NAME=AeroMorphNet API
-APP_ENV=development
-DEBUG=true
-DATABASE_URL=sqlite:///./aeromorphnet.db
-CORS_ORIGINS=http://localhost:4002,http://localhost:3000
-ANSYS_BRIDGE_ENABLED=false
-```
-
-#### Frontend Environment
 
 Create `frontend/.env.local`:
 
-```
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-## Usage Workflow
-
-### 1. Generate Airfoil Geometry
+Start the development server:
 
 ```bash
-POST http://localhost:8000/api/v1/airfoils/generate
-{
-  "method": "naca",
-  "code": "2411"
-}
+npm run dev -- --port 4002
 ```
 
-### 2. Configure SMA Actuator
+Open http://localhost:4002.
+
+The frontend API client reads `NEXT_PUBLIC_API_URL`; set it to the reachable backend URL for your environment.
+
+## ML + SMA workflow
+
+The backend exposes a dedicated ML/SMA route group under `/api/ml`. The current route module includes:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/ml/health` | Check the ML/SMA service |
+| POST | `/api/ml/dataset/generate` | Generate a dataset |
+| GET | `/api/ml/dataset/stats` | Read dataset statistics |
+| POST | `/api/ml/train` | Train the available models |
+| GET | `/api/ml/status` | Check training/model status |
+| GET | `/api/ml/models` | List available models |
+| GET | `/api/ml/metrics` | Read training metrics |
+| POST | `/api/ml/predict` | Request a prediction |
+| POST | `/api/ml/optimize` | Run an optimization request |
+
+Example: check the service:
 
 ```bash
-POST http://localhost:8000/api/v1/sma/configurations
-{
-  "num_actuators": 2,
-  "activation_temp": 70,
-  "displacement_mm": 2.0
-}
+curl http://localhost:8000/api/ml/health
 ```
 
-### 3. Get AI Prediction
+Example: generate a dataset:
 
 ```bash
-POST http://localhost:8000/api/v1/predictions
-{
-  "AoA": 5.0,
-  "velocity": 10.0,
-  "Re": 100000,
-  "Mach": 0.1,
-  "density": 1.225,
-  "thickness_tc": 0.12,
-  "camber_mc": 0.04,
-  "x_crest_upper": 0.4,
-  "x_crest_lower": 0.4,
-  "num_actuators": 2,
-  "sma_activation": 0.5,
-  "sma_displacement": 1.5
-}
+curl -X POST http://localhost:8000/api/ml/dataset/generate \
+  -H "Content-Type: application/json" \
+  -d '{"number_of_samples": 1500, "random_seed": 42}'
 ```
 
-### 4. Run Optimization
+For request schemas and the complete set of registered API routes, use the interactive Swagger documentation at `http://localhost:8000/docs`.
+
+## Testing and development checks
+
+Run backend tests from the `backend` directory:
 
 ```bash
-POST http://localhost:8000/api/v1/optimization/jobs
-{
-  "objective": "maximize_LD",
-  "n_iterations": 50,
-  "swarm_size": 20
-}
-```
-
-### 5. Execute Simulation
-
-```bash
-POST http://localhost:8000/api/v1/simulations/jobs
-{
-  "adapter": "synthetic",
-  "design_config": {}
-}
-```
-
-## Database
-
-### Initialize Migrations
-
-```bash
-# From backend directory
-alembic upgrade head
-```
-
-### Create New Migration
-
-```bash
-alembic revision --autogenerate -m "description"
-alembic upgrade head
-```
-
-## Model Training
-
-### Generate Synthetic Dataset
-
-```python
-from app.ml.data.dataset import generate_synthetic_aerodynamic_dataset
-
-df = generate_synthetic_aerodynamic_dataset(n_samples=500)
-```
-
-### Train Model
-
-```python
-from app.ml.training.trainer import train_model, TrainingConfig
-
-config = TrainingConfig(epochs=50, batch_size=32)
-results = train_model(
-    dataset_path="data/processed/synthetic_aerodynamic_v1.parquet",
-    output_dir="artifacts/models/aeromorphnet_v1",
-    config=config
-)
-```
-
-### Use Pre-trained Model
-
-Models are automatically loaded from `artifacts/models/aeromorphnet_v1/` on first prediction request.
-
-## Docker Compose (Optional)
-
-```yaml
-# docker-compose.yml provided for PostgreSQL development
-docker compose up
-```
-
-## Testing
-
-### Backend Tests
-
-```bash
-# From backend directory
 python -m pytest tests/ -v
 ```
 
-### Frontend Type Checking
+Run frontend checks from the `frontend` directory:
 
 ```bash
-# From frontend directory
 npx tsc --noEmit
 npm run lint
 npm run build
 ```
 
-## Scientific Assumptions & Limitations
+## Simulation and engineering integrations
 
-### Data Provenance
+AeroMorphNet is designed to support workflows that can connect analytical models and surrogate predictions with external simulation tools. Availability depends on local installation and configuration.
 
-- **SYNTHETIC**: Analytically generated data using documented approximations
-- **SURROGATE**: Predictions from the trained ML model
-- **EXPERIMENTAL**: From physical testing (not yet available)
-- **SOLVER**: From external CFD/FEA solvers
+- **ANSYS Fluent / Mechanical:** Requires an appropriate licensed installation and configured integration/bridge.
+- **XFOIL and SU2:** Optional external tools; install and configure separately before using them.
+- **Synthetic or analytical workflows:** Useful for development and interface testing, but not a substitute for validated solver or experimental data.
 
-### Model Validation
+## Scientific validation and limitations
 
-- The trained AeroMorphNet model uses a synthetic dataset for development/demonstration
-- Model predictions on synthetic data should NOT be treated as validated aerodynamic results
-- All model predictions must be marked with dataset source and should be validated against experimental or high-fidelity CFD data before use in design decisions
+Engineering results must be interpreted according to their provenance and validation level.
 
-### External Solvers
+- **Synthetic data** is generated for development and model experimentation; it is not experimental evidence.
+- **Surrogate predictions** approximate relationships learned from the training dataset and may not generalize outside its coverage.
+- **Analytical SMA estimates** use simplified assumptions and should not be treated as a complete constitutive material model.
+- **Airfoil geometry** should be checked for geometric validity before CFD or structural analysis.
+- **CFD / FEA results** should be associated with the solver, settings, mesh, boundary conditions, and validation evidence used to obtain them.
+- **Experimental validation** is required before using predictions to justify real-world design or safety decisions.
 
-- **XFOIL**: Optional, requires separate installation
-- **SU2**: Optional, requires separate installation  
-- **ANSYS Fluent/Mechanical**: Optional, requires licensed software
-- Synthetic adapter always available for demonstration
-
-### Airfoil Geometry
-
-- NACA generation uses standard 4-digit formulation
-- PARSEC implementation is approximate and simplified
-- Geometries should be validated in CAD/CFD before structural analysis
-
-### SMA Modeling
-
-- Actuator estimates are simplified analytical approximations
-- Full constitutive material modeling not implemented
-- Pre-strain, hysteresis, and temperature dynamics are approximated
+Do not present synthetic, surrogate, or unverified simulation outputs as measured or experimentally validated results.
 
 ## Deployment
 
-### Vercel (Frontend)
+The frontend can be deployed to a Next.js-compatible hosting platform such as Vercel. The FastAPI backend can be deployed to a Python web-service host such as Render or to a suitable container platform.
 
-```bash
-# Configure in vercel.json
-# Set NEXT_PUBLIC_API_BASE_URL to production backend URL
-vercel deploy
-```
+For production:
 
-### Backend Deployment
-
-Suitable hosting for FastAPI:
-- Render.com
-- Railway
-- AWS Elastic Beanstalk
-- Docker on any VPS
-
-### Environment Variables for Production
-
-```
-APP_ENV=production
-DATABASE_URL=postgresql://...
-CORS_ORIGINS=https://yourdomain.com
-```
-
-## API Documentation
-
-After starting the backend, navigate to:
-
-`http://localhost:8000/docs` - Swagger UI  
-`http://localhost:8000/redoc` - ReDoc
-
-## Troubleshooting
-
-### Port Already in Use
-
-```bash
-# Find and kill process on port 8000 (Linux/macOS)
-lsof -i :8000 | grep LISTEN | awk '{print $2}' | xargs kill -9
-
-# Windows
-netstat -ano | findstr :8000
-taskkill /PID <PID> /F
-```
-
-### Model Not Loading
-
-Ensure `artifacts/models/aeromorphnet_v1/` exists and contains:
-- `model.pt` - PyTorch model checkpoint
-- `metadata.json` - Training metadata
-- `scaler.json` - Feature scalers
-
-Run `python setup_ml.py` to generate these.
-
-### Database Errors
-
-```bash
-# Reset SQLite database
-rm aeromorphnet.db
-python -m uvicorn app.main:app --port 8000
-```
-
-## Project Structure
-
-```
-AeroMorphNet/
-├── frontend/                 # Next.js application
-│   ├── src/
-│   │   ├── app/            # Page routes
-│   │   ├── components/     # React components
-│   │   ├── services/       # API client
-│   │   └── types/          # TypeScript definitions
-│   └── package.json
-├── backend/                 # FastAPI application
-│   ├── app/
-│   │   ├── main.py        # FastAPI app
-│   │   ├── models.py      # SQLAlchemy ORM
-│   │   ├── api/           # Route modules
-│   │   ├── services/      # Business logic
-│   │   ├── ml/            # ML/AI pipeline
-│   │   │   ├── data/      # Dataset utilities
-│   │   │   ├── models/    # NN architectures
-│   │   │   ├── training/  # Training pipeline
-│   │   │   └── inference/ # Prediction service
-│   │   └── ...
-│   ├── tests/
-│   ├── alembic/           # Database migrations
-│   ├── setup_ml.py        # Initial setup
-│   └── requirements.txt
-├── data/                   # Datasets
-├── artifacts/              # Model checkpoints
-└── README.md
-```
+1. Set `NEXT_PUBLIC_API_URL` to the public backend API URL.
+2. Configure the backend database, preferably using a managed PostgreSQL service where appropriate.
+3. Set CORS origins to the deployed frontend domain.
+4. Configure solver integrations and file storage only where they are actually available.
+5. Keep secrets in the hosting provider's environment-variable settings, never in source control.
 
 ## Contributing
 
-1. Create a feature branch: `git checkout -b feature/xyz`
-2. Make changes preserving working code
-3. Add tests
-4. Commit: `git commit -m "feat: xyz"`
-5. Push: `git push origin feature/xyz`
-6. Create Pull Request
+1. Create a feature branch: `git checkout -b feature/your-change`.
+2. Make a focused change and add or update tests where appropriate.
+3. Run the relevant checks.
+4. Commit with a clear message.
+5. Push the branch and open a pull request.
 
 ## References
 
-- [FastAPI Docs](https://fastapi.tiangolo.com/)
-- [Next.js Docs](https://nextjs.org/docs)
-- [PyTorch Docs](https://pytorch.org/docs/)
-- [SQLAlchemy Docs](https://docs.sqlalchemy.org/)
-- [Alembic Docs](https://alembic.sqlalchemy.org/)
+- [FastAPI documentation](https://fastapi.tiangolo.com/)
+- [Next.js documentation](https://nextjs.org/docs)
+- [React documentation](https://react.dev/)
+- [PyTorch documentation](https://pytorch.org/docs/)
+- [scikit-learn documentation](https://scikit-learn.org/stable/)
+- [ANSYS documentation](https://www.ansys.com/)
 
-## License
+## Project links
 
-MIT License - See LICENSE file
-
-## Support
-
-For issues or questions:
-- GitHub Issues: https://github.com/Keerrthanahey/AeroMorphNet/issues
-- Discussions: https://github.com/Keerrthanahey/AeroMorphNet/discussions
+- **Repository:** https://github.com/Keerrthanahey/AeroMorphNet
+- **Issues:** https://github.com/Keerrthanahey/AeroMorphNet/issues
 
 ---
 
-**Status**: Alpha - Development and testing in progress  
-**Last Updated**: 2025  
-**Maintained by**: AeroMorphNet Research Team
+**AeroMorphNet — Intelligence for Adaptive Wings.**
