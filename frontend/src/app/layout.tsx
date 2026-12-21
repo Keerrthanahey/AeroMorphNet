@@ -4,8 +4,21 @@ import "./globals.css";
 import { SiteNav } from "@/components/site-nav";
 
 export const metadata: Metadata = {
-  title: "AeroMorphNet",
-  description: "AI-driven aerodynamic and SMA morphing optimization network. Surrogate-assisted ANSYS loop with active learning.",
+  title: {
+    default: "AeroMorphNet — Intelligence for Adaptive Wings",
+    template: "%s | AeroMorphNet",
+  },
+  description:
+    "Explore adaptive airfoil geometry, shape memory alloy actuation, AI-assisted aerodynamic optimisation and simulation workflows with AeroMorphNet.",
+  keywords: [
+    "AeroMorphNet",
+    "adaptive wings",
+    "morphing airfoils",
+    "shape memory alloys",
+    "aerodynamic optimisation",
+    "AI surrogate modelling",
+    "computational aerodynamics",
+  ],
 };
 
 export default function RootLayout({
