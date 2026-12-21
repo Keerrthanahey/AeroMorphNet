@@ -13,6 +13,7 @@ const Aircraft3D = dynamic(() => import("@/components/aircraft-3d"), {
   ssr: false,
   loading: () => <img src="/aero-noir-aircraft.png" alt="Aircraft climbing through dark clouds" className="aero-model-poster" />,
 });
+import { EngineeringVisual } from "@/components/engineering-visual";
 
 const stats = [
   { value: "01", label: "Adaptive airfoil system" },
@@ -92,6 +93,7 @@ export default function HomePage() {
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .58 }} className="mt-9 flex flex-wrap items-center gap-4">
               <Link href="/ai-lab" className="aero-primary group">Enter AI Lab <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" /></Link>
               <Link href="/research" className="aero-secondary">Explore the research <ArrowRight size={15} /></Link>
+              <button type="button" onClick={() => changeStage(1)} className="aero-secondary">Explore the aircraft <ArrowDown size={14} /></button>
             </motion.div>
             <div className="mt-14 flex items-center gap-4 text-[10px] uppercase tracking-[.28em] text-slate-500">
               <span className="h-px w-12 bg-cyan-400/60" /> Scroll to explore <ArrowDown size={13} className="animate-bounce text-cyan-300" />
@@ -118,6 +120,27 @@ export default function HomePage() {
           {stats.map((s, i) => <motion.div key={s.label} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .5 }} transition={{ delay: i * .08 }} className="stat-cell">
             <div className="mb-2 text-3xl font-light tracking-tight text-white sm:text-4xl">{s.value}</div><div className="text-[9px] uppercase tracking-[.22em] text-slate-500">{s.label}</div>
           </motion.div>)}
+        </div>
+      </section>
+
+      <section className="cinematic-stories px-6 py-20 sm:px-10 lg:px-16">
+        <div className="mx-auto max-w-[1440px]">
+          <div className="mb-16 flex flex-wrap items-end justify-between gap-8">
+            <div><p className="section-kicker"><span>01</span> / A WING IN MOTION</p><h2 className="aero-heading mt-5">Flight adapts.<br /><span className="text-gradient">So should wings.</span></h2></div>
+            <p className="max-w-lg text-sm leading-8 text-slate-400">AeroMorphNet brings geometry, responsive materials and computational exploration together to study how an adaptive wing could respond across its operating envelope.</p>
+          </div>
+          <motion.article className="story-panel grid gap-8 lg:grid-cols-[.82fr_1.18fr] lg:items-center" initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }}>
+            <div className="story-copy"><p className="story-index">01 / SHAPE THE FLOW</p><h3>One profile.<br /><span className="text-gradient">Many conditions.</span></h3><p>Explore parameterised airfoil geometry and the airflow ideas that motivate adaptive profiles. This illustrative visual introduces the concept; it is not a CFD result.</p><Link href="/airfoil" className="story-link">Explore airfoil geometry <ArrowUpRight size={15} /></Link></div>
+            <EngineeringVisual kind="airfoil" label="Illustrative 3D airfoil with conceptual airflow lines" />
+          </motion.article>
+          <motion.article className="story-panel story-panel-reverse mt-8 grid gap-8 lg:grid-cols-[1.18fr_.82fr] lg:items-center" initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }}>
+            <EngineeringVisual kind="sma" label="Conceptual 3D shape-memory alloy actuator coil" />
+            <div className="story-copy"><p className="story-index">02 / MATERIALS THAT RESPOND</p><h3>Turn material<br /><span className="text-gradient">into motion.</span></h3><p>Shape-memory alloys offer a route to compact actuation. Explore their role in morphing concepts and compare material states in the dedicated workspace.</p><Link href="/sma" className="story-link">Explore SMA actuation <ArrowUpRight size={15} /></Link></div>
+          </motion.article>
+          <motion.article className="story-panel mt-8 grid gap-8 lg:grid-cols-[.82fr_1.18fr] lg:items-center" initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .2 }}>
+            <div className="story-copy"><p className="story-index">03 / SEARCH THE POSSIBLE</p><h3>Intelligence<br /><span className="text-gradient">behind each design.</span></h3><p>Connect flight conditions, geometry and actuation settings to explore candidate designs. Predictions and validated simulation evidence stay clearly distinguishable.</p><Link href="/optimization" className="story-link">Explore design optimisation <ArrowUpRight size={15} /></Link></div>
+            <EngineeringVisual kind="design-space" label="Illustrative 3D design-space point cloud, not measured data" />
+          </motion.article>
         </div>
       </section>
 

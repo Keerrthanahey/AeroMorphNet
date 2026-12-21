@@ -140,6 +140,21 @@ body { background-image: radial-gradient(460px circle at var(--pointer-x, -600px
 .stats-band { background: linear-gradient(90deg,#04101e,#071b2e 50%,#04101e); }
 .stat-cell { border-left: 1px solid rgb(125 211 252 / 15%); padding-left: 22px; }
 .aero-section { background: linear-gradient(180deg,#030b16,#04101d 55%,#030b16); }
+.cinematic-stories { position: relative; background: radial-gradient(ellipse at 50% 0%,rgba(10,54,78,.23),transparent 58%),linear-gradient(180deg,#030b16,#061321 48%,#030b16); }
+.cinematic-stories::before { position:absolute; inset:0 auto 0 50%; width:1px; content:""; background:linear-gradient(transparent,rgba(87,193,232,.12) 15%,rgba(87,193,232,.12) 85%,transparent); pointer-events:none; }
+.story-panel { position:relative; isolation:isolate; overflow:hidden; min-height:390px; padding:clamp(22px,4vw,52px); border:1px solid rgba(132,211,241,.13); border-radius:24px; background:linear-gradient(135deg,rgba(10,28,44,.91),rgba(4,15,27,.88)); box-shadow:0 28px 90px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035); }
+.story-panel::after { position:absolute; z-index:-1; top:0; right:14%; width:35%; height:1px; content:""; background:linear-gradient(90deg,transparent,rgba(112,220,255,.7),transparent); }
+.story-copy { max-width:450px; }
+.story-index { margin-bottom:22px; color:#63c8ec; font-size:9px; letter-spacing:.27em; }
+.story-copy h3 { color:#f4f9fc; font-size:clamp(2rem,4.2vw,4rem); font-weight:300; letter-spacing:-.055em; line-height:1.05; }
+.story-copy > p:not(.story-index) { margin-top:20px; color:#9aabba; font-size:13px; line-height:1.9; }
+.story-link { display:inline-flex; align-items:center; gap:9px; margin-top:25px; color:#a6e8ff; font-size:9px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; }
+.story-link svg { transition:transform .25s; }
+.story-link:hover svg { transform:translate(3px,-3px); }
+.engineering-visual { position:relative; min-height:310px; height:100%; overflow:hidden; border:1px solid rgba(117,201,232,.12); border-radius:17px; background:radial-gradient(ellipse at 50% 50%,rgba(15,58,79,.42),rgba(3,11,20,.2) 68%); }
+.engineering-visual canvas { display:block; width:100%; height:100%; min-height:310px; }
+.engineering-visual .visual-label { position:absolute; right:14px; bottom:13px; left:14px; color:rgba(183,218,232,.62); font-size:8px; letter-spacing:.16em; text-align:center; text-transform:uppercase; pointer-events:none; }
+@media (max-width: 720px) { .story-panel { min-height:0; border-radius:18px; } .engineering-visual,.engineering-visual canvas { min-height:250px; } .cinematic-stories::before { left:20px; } }
 .section-kicker { color: #7892a8; font-size: 9px; letter-spacing: .28em; text-transform: uppercase; }.section-kicker span { color: #4bd2ff; margin-right: 12px; }
 .aero-heading { font-size: clamp(2.8rem,6vw,5.8rem); font-weight: 450; line-height: .98; letter-spacing: -.065em; color: #f5faff; }
 .capability-card { position: relative; overflow: hidden; min-height: 330px; border: 1px solid rgb(125 211 252 / 12%); border-radius: 12px; padding: 27px; background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgb(42 161 211 / 10%), transparent 70%), linear-gradient(145deg,rgb(10 31 50 / 88%),rgb(5 17 30 / 92%)); transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease, border-color .3s ease, background .3s ease, box-shadow .3s ease; }
